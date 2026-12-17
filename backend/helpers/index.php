@@ -52,8 +52,45 @@ function get_media_by_id(int|string $id, string $size = 'm'): false|array
     } else {
         $data['src'] = wp_get_attachment_url($id);
         $data['type'] = get_post_mime_type($id);
+
+        // SVG: WordPress kennt keine Bildgrössen, darum Breite/Höhe aus der Datei lesen (z. B. für Logos)
+        if ($data['type'] === 'image/svg+xml') {
+            $svg_size = get_svg_size($id);
+            if ($svg_size) {
+                $data['width'] = $svg_size[0];
+                $data['height'] = $svg_size[1];
+            }
+        }
     }
     return $data;
+}
+
+// -> Breite und Höhe einer SVG-Datei aus viewBox (sonst width/height) lesen; false, wenn unbekannt
+// Gelesen werden nur die ersten 4 KB (dort steht das <svg>-Tag). Nur Zahlen werden übernommen.
+function get_svg_size(int $id): false|array
+{
+    $file = get_attached_file($id);
+    if (!$file || !is_readable($file)) {
+        return false;
+    }
+    $head = (string) file_get_contents($file, false, null, 0, 4096);
+    if (!preg_match('/<svg\b[^>]*>/is', $head, $tag)) {
+        return false;
+    }
+
+    // viewBox="x y Breite Höhe" (Illustrator setzt ihn immer, auch beim Export «Responsiv»)
+    if (preg_match('/\bviewBox\s*=\s*["\']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i', $tag[0], $m)) {
+        $w = (float) $m[1];
+        $h = (float) $m[2];
+    } else {
+        // Fallback: width/height in px (ohne Einheit oder mit px)
+        preg_match('/\bwidth\s*=\s*["\']\s*([\d.]+)(px)?\s*["\']/i', $tag[0], $mw);
+        preg_match('/\bheight\s*=\s*["\']\s*([\d.]+)(px)?\s*["\']/i', $tag[0], $mh);
+        $w = (float) ($mw[1] ?? 0);
+        $h = (float) ($mh[1] ?? 0);
+    }
+
+    return ($w > 0 && $h > 0) ? [(int) round($w), (int) round($h)] : false;
 }
 
 // -> Prüfen, ob ein Bild animiert ist (WebP oder GIF mit mehreren Bildern)

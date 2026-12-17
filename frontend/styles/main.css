@@ -1597,7 +1597,7 @@ mark {
 
 [data-module="logos"] {
     /* Grundgrösse: Kantenlänge, die ein quadratisches Logo hätte (alle Logos gleich viel Fläche) */
-    --logo-size: 150px;
+    --logo-size: 180px;
 
     /* Sichtbarer Bereich = Inhaltsbreite; was darüber hinausgeht, wird abgeschnitten */
     .logo-marquee {
@@ -1616,7 +1616,7 @@ mark {
     .logo-item {
         flex: 0 0 auto;
         /* Abstand als Innenabstand statt gap: so ist jede Hälfte der Reihe exakt gleich breit */
-        padding-inline: calc(var(--space-stack-m) / 2);
+        padding-inline: var(--space-stack-m);
 
         a {
             display: block;
@@ -2587,10 +2587,10 @@ mark {
 
     [data-module="logos"] {
         /* Handy: Logos etwas grösser im Verhältnis zur Breite, Abstand kleiner */
-        --logo-size: 135px;
+        --logo-size: 160px;
 
         .logo-item {
-            padding-inline: var(--space-12);
+            padding-inline: var(--space-24);
         }
     }
 
