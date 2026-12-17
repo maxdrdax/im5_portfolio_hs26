@@ -1333,7 +1333,7 @@ document.querySelectorAll('[data-strip]').forEach((strip) => {
     const momentum = createMomentumLock(); // Trackpad-Nachlauf (siehe Highlights)
 
     // Galerie in die Mitte des sichtbaren Bereichs (zwischen Header und unterem Fensterrand) scrollen.
-    // Gleiche Dauer und Kurve wie das Aufklappen der Bilder (--accordion-duration, --accordion-ease),
+    // Gleiche Dauer und Kurve wie das Aufklappen der Bilder (--strip-duration, --accordion-ease),
     // damit Scrollen und Aufklappen eine Bewegung sind. Die Galerie ist horizontal: Senkrechtes Scrollen
     // ändert nicht, welches Bild unter der Maus liegt.
     const centerStrip = () => {
@@ -1344,7 +1344,7 @@ document.querySelectorAll('[data-strip]').forEach((strip) => {
         if (Math.abs(offset) < 4) {
             return; // steht schon in der Mitte
         }
-        const duration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--accordion-duration')) || 0;
+        const duration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--strip-duration')) || 0;
         animateScrollTo(window.scrollY + offset, duration, easingFromCss('--accordion-ease'));
     };
 
@@ -1473,6 +1473,25 @@ document.querySelectorAll('[data-strip]').forEach((strip) => {
     // Jede Bewegung startet die Wartezeit neu. So gehen beim Überfahren nicht alle Streifen nacheinander auf.
     let lastPointer = { x: -1, y: -1 };
     let hoverTimer = null;
+
+    // Bild, dessen Rand am nächsten bei der Mausposition (x) liegt. Das offene Bild zählt nicht mit:
+    // Die Lücke daneben gehört zum geschlossenen Streifen (das offene Bild ist gross genug).
+    const nearestStripItem = (x) => {
+        let nearest = null;
+        let nearestDistance = Infinity;
+        itemList.forEach((item, index) => {
+            if (index === activeIndex) {
+                return;
+            }
+            const rect = item.getBoundingClientRect();
+            const distance = Math.max(rect.left - x, 0, x - rect.right);
+            if (distance < nearestDistance) {
+                nearest = item;
+                nearestDistance = distance;
+            }
+        });
+        return nearest;
+    };
     document.addEventListener('mousemove', (event) => {
         const moved = event.clientX !== lastPointer.x || event.clientY !== lastPointer.y;
         lastPointer = { x: event.clientX, y: event.clientY };
@@ -1480,8 +1499,10 @@ document.querySelectorAll('[data-strip]').forEach((strip) => {
             return;
         }
         clearTimeout(hoverTimer);
-        const item = event.target.closest('[data-strip-item]');
-        // In der Lücke zwischen zwei Bildern oder schon offen: nichts tun
+        // In der Lücke zwischen zwei Bildern: nächstgelegenes Bild nehmen. So zählt die Lücke zur
+        // Trefferfläche (schmale Streifen sind sonst schwer zu treffen), optisch ändert sich nichts.
+        const item = event.target.closest('[data-strip-item]') || nearestStripItem(event.clientX);
+        // Schon offen: nichts tun
         if (!item || itemList.indexOf(item) === activeIndex) {
             return;
         }

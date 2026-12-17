@@ -48,8 +48,10 @@
     --hero-height: max(480px, calc(100svh - var(--admin-bar-height)));
     --radius: 16px;
     /* Akkordeons (Highlights Startseite, Galerie Projektseite): gleiche Dauer und Kurve */
-    --accordion-duration: 900ms; /* ▲ Zum Ausprobieren: Dauer des Aufklappens (Highlights und Galerie) */
+    --accordion-duration: 900ms; /* ▲ Zum Ausprobieren: Dauer des Aufklappens (Highlights) */
     --accordion-ease: cubic-bezier(.2, .65, .25, 1);
+    /* Galerie: länger, weil das offene Bild einen viel weiteren Weg macht (rund 1000 px) und sonst rasant wirkt */
+    --strip-duration: 1300ms; /* ▲ Zum Ausprobieren: Dauer des Aufklappens (Galerie) */
     /* Type-Scale (Verhältnis ca. 1.25): Grössen fliessend mit clamp() von Handy (390 px) bis Desktop (1440 px).
        Titel eng gesetzt (Zeilenhöhe 1.1–1.3), Fliesstext luftig (1.55–1.6).
        Geist = Text und UI, Playfair = Akzent (H2-Modultitel, Logo, *Wort*). */
@@ -736,8 +738,8 @@ main[data-page="project"] {
         /* Inhalt (Bild, Video) beeinflusst nichts ausserhalb: Der Browser berechnet beim Animieren
            weniger neu → flüssiger (gleich wie die Karten der Highlights) */
         contain: layout paint;
-        /* gleiche Dauer und Kurve wie die Highlights */
-        transition: flex-basis var(--accordion-duration) var(--accordion-ease);
+        /* gleiche Kurve wie die Highlights, eigene Dauer (--strip-duration) */
+        transition: flex-basis var(--strip-duration) var(--accordion-ease);
 
         /* Bild immer so gross wie ein offenes Bild (3:2) und mittig im Streifen. Der Streifen deckt beim
            Aufklappen nur mehr davon auf (wie ein Vorhang). Mit width: 100% würde der Browser das Bild in jedem
