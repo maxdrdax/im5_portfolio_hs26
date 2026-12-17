@@ -1213,6 +1213,9 @@ document.querySelectorAll('[data-cursor-label]').forEach((label) => {
 // =====================================================================
 document.querySelectorAll('[data-strip]').forEach((strip) => {
     const items = strip.querySelectorAll('[data-strip-item]');
+    // Anzahl Bilder fürs CSS (feste Breiten der Streifen). Steht schon im HTML (gallery.php); hier nochmals,
+    // falls eine ältere Seite aus einem Cache kommt (ohne --count wäre jeder Streifen 100 % breit).
+    strip.style.setProperty('--count', items.length);
 
     if (!canHover || compactLayout.matches) {
         // Anleitung «← Wischen →»: blendet nach dem ersten Wischen aus und bleibt für diesen Besuch weg
@@ -1303,6 +1306,8 @@ document.querySelectorAll('[data-strip]').forEach((strip) => {
     const activate = (activeItem) => {
         activeIndex = itemList.indexOf(activeItem);
         updateProgress(progress, activeIndex, items.length);
+        // Galerie weiss, ob ein Bild offen ist: CSS gibt dann allen Streifen feste Breiten (main.css)
+        strip.classList.toggle('has-active', activeIndex >= 0);
         items.forEach((item) => {
             const isActive = item === activeItem;
             item.classList.toggle('is-active', isActive);

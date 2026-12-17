@@ -655,8 +655,20 @@ main[data-page="project"] {
         /* Höhe: das offene Bild (3:2 = Höhe × 1.5) nimmt rund 82 % der Breite ein,
            daneben bleibt Platz für die schmalen Streifen (max. 700 px statt 762 px in Figma) */
         --strip-height: clamp(300px, 54cqw, 700px);
+        /* Feste Breiten statt flex-grow: Animiert wird nur die Breite (flex-basis), darum läuft das Aufklappen
+           bei jeder Anzahl Bilder genau gleich (Dauer und Kurve). Mit flex-grow rechnet der Browser die Breiten
+           aus allen Streifen zusammen: Bei vielen Bildern war das offene Bild früher fertig und wirkte schneller.
+           --count setzt gallery.php. Prozent beziehen sich auf die Breite der Galerie. */
+        --strip-gap: var(--space-stack-s);
+        --strip-min: 48px;
+        /* geschlossen: alle gleich breit */
+        --strip-closed: calc((100% - (var(--count, 1) - 1) * var(--strip-gap)) / var(--count, 1));
+        /* offen: Format 3:2; reicht der Platz nicht (viele Bilder), schmaler, damit jeder Streifen 48 px behält */
+        --strip-open: min(calc(var(--strip-height) * 1.5), calc(100% - (var(--count, 1) - 1) * (var(--strip-gap) + var(--strip-min))));
+        /* die übrigen Streifen teilen sich den Rest */
+        --strip-rest: calc((100% - (var(--count, 1) - 1) * var(--strip-gap) - var(--strip-open)) / max(var(--count, 1) - 1, 1));
         display: flex;
-        gap: var(--space-stack-s);
+        gap: var(--strip-gap);
         height: var(--strip-height);
         /* Desktop: nie scrollen, alles passt in die Breite */
         overflow: hidden;
@@ -717,8 +729,7 @@ main[data-page="project"] {
 
     .strip-item {
         position: relative;
-        flex: 1 1 0;
-        min-width: 48px;
+        flex: 0 0 var(--strip-closed);
         overflow: hidden;
         border-radius: var(--radius);
         outline-offset: 4px;
@@ -726,7 +737,7 @@ main[data-page="project"] {
            weniger neu → flüssiger (gleich wie die Karten der Highlights) */
         contain: layout paint;
         /* gleiche Dauer und Kurve wie die Highlights */
-        transition: flex var(--accordion-duration) var(--accordion-ease);
+        transition: flex-basis var(--accordion-duration) var(--accordion-ease);
 
         /* Bild immer so gross wie ein offenes Bild (3:2) und mittig im Streifen. Der Streifen deckt beim
            Aufklappen nur mehr davon auf (wie ein Vorhang). Mit width: 100% würde der Browser das Bild in jedem
@@ -744,11 +755,16 @@ main[data-page="project"] {
             translate: -50% 0;
         }
 
-        /* geöffnet: Breite = Höhe × 3/2 → Format 3:2.
-           flex-shrink 1: Reicht der Platz nicht (viele Bilder), wird das offene Bild etwas schmaler,
-           statt dass die Galerie überläuft. Die Streifen behalten ihre Mindestbreite. */
-        &.is-active {
-            flex: 0 1 calc(var(--strip-height) * 1.5);
+        /* Ein Bild offen (main.js setzt .has-active an der Galerie): offenes Bild 3:2, die anderen teilen sich
+           den Rest. Nur Desktop, auf Tablet/Handy gilt das Wischen (siehe @media max-width: 1024px). */
+        @media (min-width: 1025px) {
+            .gallery-strip.has-active > & {
+                flex-basis: var(--strip-rest);
+            }
+
+            .gallery-strip.has-active > &.is-active {
+                flex-basis: var(--strip-open);
+            }
         }
 
         /* Einpassen (Feld «Darstellung in der Galerie» am Bild): ganzes Bild sichtbar statt zugeschnitten.

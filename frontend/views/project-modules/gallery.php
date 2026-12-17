@@ -35,7 +35,8 @@ if ($is_grid) : ?>
 <section class="project-gallery">
     <?php // Titel trennt die Galerie sichtbar vom Bereich davor (sonst wirkt sie wie ein Teil davon) ?>
     <h2 class="project-subtitle project-subtitle--ruled"><?= format_accent($data['title']) ?></h2>
-    <ul class="gallery-strip" data-strip>
+    <?php // --count: Anzahl Bilder, damit das CSS die Breiten der Streifen fest berechnen kann ?>
+    <ul class="gallery-strip" data-strip style="--count: <?= esc_attr(count($gallery)) ?>">
         <?php foreach ($gallery as $media) : ?>
             <?php // tabindex: auch mit der Tastatur (Tab) aufklappbar.
                   // strip-item--contain: ganzes Bild zeigen statt füllen (Einstellung am Bild in der Mediathek) ?>
