@@ -152,10 +152,18 @@ const layoutGrid = (grid) => {
     // 3. Letzte Zeile = Zeile der zuletzt platzierten Kachel. Kacheln, die darunter hinausragen, kürzen,
     // damit freie Zellen nur in der letzten Zeile liegen. Diese Lücken bleiben (stören am Ende nicht;
     // Strecken auf die ganze Breite hat einzelne Fotos zu stark zugeschnitten).
+    // Ausnahme: Sind die Zeilen darunter ganz gefüllt (z. B. drei Hochformate nebeneinander), bleibt alles.
     const lastRow = placed[placed.length - 1].row;
+    const rowFull = (row) => Array.from({ length: cols }, (_, col) => col).every((col) => cells[row]?.[col]);
+    let cutRow = lastRow;
+    if (rowFull(lastRow)) {
+        while (rowFull(cutRow + 1)) {
+            cutRow++;
+        }
+    }
     placed.forEach((t) => {
-        if (t.row + t.h - 1 > lastRow) {
-            t.h = lastRow - t.row + 1;
+        if (t.row + t.h - 1 > cutRow) {
+            t.h = cutRow - t.row + 1;
         }
     });
 
